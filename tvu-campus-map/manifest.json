@@ -1,0 +1,13 @@
+{
+  "name": "Bản đồ chỉ đường TVU",
+  "short_name": "Bản đồ TVU",
+  "lang": "vi",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fa",
+  "theme_color": "#2ca4e2",
+  "icons": [
+    { "src": "images/tvu-logo.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "images/tvu-logo.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

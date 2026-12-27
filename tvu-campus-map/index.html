@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2ca4e2">
+    <meta name="description" content="Bản đồ chỉ đường đi bộ trong khuôn viên Khu I, Trường Đại học Trà Vinh. Tìm lộ trình ngắn nhất giữa 34 địa điểm, phòng học, căn tin, nhà xe và ký túc xá.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="vi_VN">
+    <meta property="og:title" content="Bản đồ chỉ đường TVU">
+    <meta property="og:description" content="Tìm lộ trình đi bộ ngắn nhất trong khuôn viên Khu I, Trường Đại học Trà Vinh.">
+    <meta property="og:image" content="images/tvu-logo.png">
+    <title>Bản đồ chỉ đường TVU</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <link rel="icon" type="image/png" href="images/tvu-logo.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="images/tvu-logo.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="header-left">
+        <div class="header-logo">
+            <img src="images/tvu-logo.png" alt="Logo Đại học Trà Vinh">
+        </div>
+        <div class="header-info">
+            <p class="header-org">Đại học Trà Vinh</p>
+            <h1>Bản đồ chỉ đường khuôn viên Khu I</h1>
+        </div>
+    </div>
+    <div class="header-meta">
+        <span class="header-badge"><span class="status-dot"></span>34 địa điểm</span>
+        <button type="button" class="lang-toggle" id="langToggle" onclick="toggleLanguage()" aria-label="Switch to English">EN</button>
+    </div>
+</header>
+<div class="app-shell">
+
+    <aside class="floating-panel">
+        <div class="panel-header">
+            <h2>Bản đồ TVU</h2>
+            <p>Chỉ đường đi bộ trong khuôn viên</p>
+        </div>
+
+        <div class="route-inputs">
+            <div class="input-stack">
+                <div class="input-row">
+                    <span class="dot start-dot"></span>
+                    <div class="place-search-wrap">
+                        <input id="startSearch" class="place-search" placeholder="Tìm điểm xuất phát…" aria-label="Tìm điểm xuất phát" autocomplete="off" aria-expanded="false">
+                        <button class="place-clear" type="button" aria-label="Xóa điểm xuất phát" title="Xóa" hidden>&times;</button>
+                        <button class="place-menu-toggle" type="button" aria-label="Mở danh sách điểm xuất phát" aria-expanded="false">▾</button>
+                        <div class="place-suggestions" role="listbox" aria-label="Gợi ý điểm xuất phát"></div>
+                    </div>
+                    <select id="start" aria-label="Điểm xuất phát">
+                        <option value="">Chọn điểm xuất phát</option>
+                    </select>
+                </div>
+                <div class="input-connector"></div>
+                <div class="input-row">
+                    <span class="dot end-dot"></span>
+                    <div class="place-search-wrap">
+                        <input id="endSearch" class="place-search" placeholder="Tìm điểm đến…" aria-label="Tìm điểm đến" autocomplete="off" aria-expanded="false">
+                        <button class="place-clear" type="button" aria-label="Xóa điểm đến" title="Xóa" hidden>&times;</button>
+                        <button class="place-menu-toggle" type="button" aria-label="Mở danh sách điểm đến" aria-expanded="false">▾</button>
+                        <div class="place-suggestions" role="listbox" aria-label="Gợi ý điểm đến"></div>
+                    </div>
+                    <select id="end" aria-label="Điểm đến">
+                        <option value="">Chọn điểm đến</option>
+                    </select>
+                </div>
+            </div>
+            <button type="button" class="swap-btn" onclick="swapPoints()" title="Đổi chiều đi / đến">&#8645;</button>
+        </div>
+
+        <div class="action-row">
+            <button type="button" class="primary-btn" onclick="findPath()">Tìm đường</button>
+            <button type="button" class="secondary-btn" onclick="resetMap()">Đặt lại</button>
+        </div>
+
+        <div class="filter-bar" role="group" aria-label="Lọc nhóm địa điểm">
+            <button type="button" class="filter-chip active" data-filter="all" onclick="setPlaceFilter('all')">Tất cả</button>
+            <button type="button" class="filter-chip" data-filter="canteen" onclick="setPlaceFilter('canteen')">Căn tin</button>
+            <button type="button" class="filter-chip" data-filter="parking" onclick="setPlaceFilter('parking')">Nhà xe</button>
+            <button type="button" class="filter-chip" data-filter="zone-b" onclick="setPlaceFilter('zone-b')">Khu B</button>
+            <button type="button" class="filter-chip" data-filter="zone-c" onclick="setPlaceFilter('zone-c')">Khu A/C</button>
+            <button type="button" class="filter-chip" data-filter="zone-d" onclick="setPlaceFilter('zone-d')">Khu D</button>
+        </div>
+
+        <div id="recentRoutes" class="recent-routes" hidden></div>
+
+        <div class="panel-tools">
+            <span class="hint-text">Bấm trực tiếp lên bản đồ để chọn điểm</span>
+            <button type="button" class="chip-btn" id="toggleJunctionsBtn" onclick="toggleJunctions()">Hiện mã chốt</button>
+        </div>
+
+        <div id="result">
+            Chọn điểm xuất phát và điểm đến để xem lộ trình ngắn nhất.
+        </div>
+
+        <details class="legend-collapse">
+            <summary>Chú thích bản đồ</summary>
+            <div class="legend-grid">
+                <p><span class="line-sample road"></span> Đường đi bộ</p>
+                <p><span class="line-sample route"></span> Lộ trình chỉ đường</p>
+                <p><span class="line-sample green"></span> Con lươn phân cách</p>
+                <p><span class="box-sample lake"></span> Hồ nước</p>
+                <p><span class="dot-sample gate"></span> Cổng ra vào</p>
+                <p><span class="dot-sample zone-b"></span> Khu B &amp; Nhà xe</p>
+                <p><span class="dot-sample zone-c"></span> Khu A &amp; Khu C</p>
+                <p><span class="dot-sample zone-d"></span> Khu D &amp; Ký túc xá</p>
+                <p><span class="dot-sample zone-campus"></span> Quảng trường &amp; Sân bóng</p>
+            </div>
+            <p class="hint-text" style="margin-top:8px">Tỷ lệ ước tính: dọc trục B1–B2 là ~20 m (tốc độ đi bộ ~80 m/phút).</p>
+        </details>
+        <div class="resize-handle" id="resizeHandle" title="Kéo để đổi kích thước"></div>
+    </aside>
+
+    <main class="map-viewport" id="mapScroll">
+        <svg id="campusMap"
+             viewBox="0 0 695 940"
+             xmlns="http://www.w3.org/2000/svg">
+
+            <defs>
+                <marker id="arrowDown" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#9aa0a6"/>
+                </marker>
+                <filter id="nodeShadow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#202124" flood-opacity="0.18"/>
+                </filter>
+                <filter id="routeGlow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="#1a73e8" flood-opacity="0.45"/>
+                </filter>
+            </defs>
+
+            <!-- Nền bản đồ kiểu Google Maps -->
+            <rect x="0" y="0" width="695" height="940" fill="#e8eaed"/>
+
+            <!-- Khuôn viên cây xanh / công trình -->
+            <g id="landmarks">
+                <rect x="180" y="445" width="110" height="72" rx="12" fill="#f1f3f4" stroke="#dadce0" stroke-width="1.5"/>
+                <circle cx="235" cy="480" r="28" fill="none" stroke="#dadce0" stroke-width="1.2" stroke-dasharray="3 3"/>
+
+                <rect x="175" y="552" width="120" height="62" rx="8" fill="#ceead6" stroke="#81c995" stroke-width="1.5"/>
+                <line x1="235" y1="552" x2="235" y2="614" stroke="#a8dab5" stroke-width="1.2"/>
+                <circle cx="235" cy="583" r="11" fill="none" stroke="#a8dab5" stroke-width="1.2"/>
+            </g>
+
+            <!-- Viền đường -->
+            <g id="roadCasing"
+               fill="none"
+               stroke="#cbd5e1"
+               stroke-width="10"
+               stroke-linecap="round"
+               stroke-linejoin="round">
+                <path d="M110 5 H580 V840"/>
+                <path d="M110 5 V675"/>
+                <path d="M125 60 V675"/>
+                <path d="M110 55 L45 150"/>
+                <path d="M125 60 L215 120"/>
+                <path d="M45 145 H125 M45 205 H125 M45 310 H125 M45 360 H125 M45 420 H125 M45 480 H125 M45 600 H125"/>
+                <path d="M125 145 L215 120 L340 145"/>
+                <path d="M340 5 V700 M340 145 H425"/>
+                <path d="M255 230 V315 M125 315 H340"/>
+                <path d="M340 315 H490 M385 280 V315 M445 280 V315 M490 315 V540"/>
+                <path d="M490 315 L525 280 M490 330 H525 M490 400 H525 M490 450 H525"/>
+                <path d="M340 420 H490"/>
+                <path d="M110 540 H410 M235 480 V580"/>
+                <path d="M385 420 V450 M435 420 L425 450"/>
+                <path d="M340 540 H655 M410 510 V540 M410 540 V690 M470 540 V570 M340 610 L385 590 H410"/>
+                <path d="M133 690 H580"/>
+                <circle cx="117.5" cy="690" r="15"/>
+                <path d="M117.5 705 V730"/>
+                <path d="M230 690 V730 M300 690 V850 M340 690 V720 M410 690 V800 M410 730 H465"/>
+                <path d="M235 800 H410 M380 800 H465"/>
+                <path d="M300 850 H75 L25 910"/>
+            </g>
+
+            <!-- Lòng đường trắng -->
+            <g id="roads"
+               fill="none"
+               stroke="#ffffff"
+               stroke-width="6.5"
+               stroke-linecap="round"
+               stroke-linejoin="round">
+                <path d="M110 5 H580 V840"/>
+                <path d="M110 5 V675"/>
+                <path d="M125 60 V675"/>
+                <path d="M110 55 L45 150"/>
+                <path d="M125 60 L215 120"/>
+                <path d="M45 145 H125"/>
+                <path d="M45 205 H125"/>
+                <path d="M45 310 H125"/>
+                <path d="M45 360 H125"/>
+                <path d="M45 420 H125"/>
+                <path d="M45 480 H125"/>
+                <path d="M45 600 H125"/>
+                <path d="M125 145 L215 120 L340 145"/>
+                <path d="M340 5 V700"/>
+                <path d="M340 145 H425"/>
+                <path d="M255 230 V315"/>
+                <path d="M125 315 H340"/>
+                <path d="M340 315 H490"/>
+                <path d="M385 280 V315"/>
+                <path d="M445 280 V315"/>
+                <path d="M490 315 V540"/>
+                <path d="M490 315 L525 280"/>
+                <path d="M490 330 H525"/>
+                <path d="M490 400 H525"/>
+                <path d="M490 450 H525"/>
+                <path d="M340 420 H490"/>
+                <path d="M110 540 H410"/>
+                <path d="M235 480 V580"/>
+                <path d="M385 420 V450"/>
+                <path d="M435 420 L425 450"/>
+                <path d="M340 540 H655"/>
+                <path d="M410 510 V540"/>
+                <path d="M410 540 V690"/>
+                <path d="M470 540 V570"/>
+                <path d="M340 610 L385 590 H410"/>
+                <path d="M133 690 H580"/>
+                <circle cx="117.5" cy="690" r="15"/>
+                <path d="M117.5 705 V730"/>
+                <path d="M230 690 V730"/>
+                <path d="M300 690 V850"/>
+                <path d="M340 690 V720"/>
+                <path d="M410 690 V800"/>
+                <path d="M410 730 H465"/>
+                <path d="M235 800 H410"/>
+                <path d="M380 800 H465"/>
+                <path d="M300 850 H75"/>
+                <path d="M75 850 L25 910"/>
+            </g>
+
+            <!-- Mũi tên đường 1 chiều -->
+            <g id="laneArrows" fill="none" stroke="#9aa0a6" stroke-width="1.2">
+                <path d="M110 170 L110 182" marker-end="url(#arrowDown)"/>
+                <path d="M110 385 L110 397" marker-end="url(#arrowDown)"/>
+                <path d="M110 565 L110 577" marker-end="url(#arrowDown)"/>
+                <path d="M110 626 L110 638" marker-end="url(#arrowDown)"/>
+                <path d="M125 638 L125 626" marker-end="url(#arrowDown)"/>
+                <path d="M125 577 L125 565" marker-end="url(#arrowDown)"/>
+                <path d="M125 397 L125 385" marker-end="url(#arrowDown)"/>
+                <path d="M125 182 L125 170" marker-end="url(#arrowDown)"/>
+                <path d="M106 680 A 15 15 0 0 0 103 692" marker-end="url(#arrowDown)"/>
+                <path d="M128 700 A 15 15 0 0 0 132 688" marker-end="url(#arrowDown)"/>
+            </g>
+
+            <!-- Con lươn phân cách -->
+            <g id="medianDividers"
+               fill="none"
+               stroke="#34a853"
+               stroke-width="3.5"
+               stroke-linecap="round">
+                <path d="M117.5 40 V135"/>
+                <path d="M117.5 155 V195"/>
+                <path d="M117.5 215 V300"/>
+                <path d="M117.5 320 V350"/>
+            </g>
+
+            <!-- Hồ nước -->
+            <g id="lakeGroup">
+                <rect x="368" y="345"
+                      width="98" height="58"
+                      rx="14"
+                      fill="#aadaff"
+                      stroke="#6fb8f5"
+                      stroke-width="1.5"/>
+                <text x="417" y="378" fill="#1967d2" font-size="9" font-weight="600" text-anchor="middle">HỒ NƯỚC</text>
+            </g>
+
+            <g id="routeLayer"></g>
+            <g id="junctions"></g>
+            <g id="places"></g>
+            <g id="statusBadges"></g>
+
+        </svg>
+    </main>
+
+    <!-- Cụm nút Zoom nổi góc dưới phải -->
+    <div class="zoom-controls">
+        <button type="button" onclick="zoomMap(0.15)" title="Phóng to" aria-label="Phóng to bản đồ">+</button>
+        <span id="zoomLevel">100%</span>
+        <button type="button" onclick="zoomMap(-0.15)" title="Thu nhỏ" aria-label="Thu nhỏ bản đồ">&minus;</button>
+        <button type="button" class="zoom-reset" onclick="resetZoom()" title="Mặc định" aria-label="Đặt lại mức thu phóng">1:1</button>
+    </div>
+
+</div>
+
+<footer class="site-footer">
+    <p class="footer-title">BẢN ĐỒ CHỈ ĐƯỜNG - ĐẠI HỌC TRÀ VINH</p>
+    <p class="footer-address">Đ/c: Số 126, đường Nguyễn Thiện Thành, phường Hòa Thuận, tỉnh Vĩnh Long.</p>
+</footer>
+
+<script src="map-data.js"></script>
+<script src="searchable.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
